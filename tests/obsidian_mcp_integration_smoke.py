@@ -150,6 +150,45 @@ async def smoke(config, port):
             await hass.async_block_till_done()
             assert runtime.url is None and entry.runtime_data.url
 
+            # Saved keys are not sent to the browser unless explicitly requested.
+            fake_key = "test-runtime-key-admin-view"
+            base = config / DOMAIN
+            provision_and_check(base, entry.data, tunnel_key=fake_key)
+            key_path = base / "tunnel/api-key"
+            before = key_path.stat().st_ino
+            reconfigure = await hass.config_entries.flow.async_init(
+                DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
+            )
+            details = await hass.config_entries.flow.async_configure(reconfigure["flow_id"], {
+                **values, "enable_remote_mcp": True
+            })
+            fields = {str(k): k.description or {} for k in details["data_schema"].schema}
+            assert not fields["tunnel_runtime_key"].get("suggested_value")
+            assert not fields["remote_mcp_api_key"].get("suggested_value")
+            assert details["description_placeholders"]["tunnel_status"] == "✓"
+            assert details["description_placeholders"]["remote_status"] == "✓"
+            hass.config_entries.flow.async_abort(reconfigure["flow_id"])
+
+            reconfigure = await hass.config_entries.flow.async_init(
+                DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
+            )
+            details = await hass.config_entries.flow.async_configure(reconfigure["flow_id"], {
+                **values, "enable_remote_mcp": True, "show_saved_credentials": True
+            })
+            fields = {str(k): k.description or {} for k in details["data_schema"].schema}
+            assert fields["tunnel_runtime_key"]["suggested_value"] == fake_key
+            assert fields["remote_mcp_api_key"]["suggested_value"] == TOKEN
+            changed = await hass.config_entries.flow.async_configure(reconfigure["flow_id"], {
+                "remote_mcp_api_key": TOKEN, "tunnel_runtime_key": fake_key
+            })
+            assert changed["type"] is FlowResultType.ABORT
+            await hass.async_block_till_done()
+            assert key_path.stat().st_ino == before
+            assert key_path.read_text() == fake_key
+            assert "show_saved_credentials" not in entry.data
+            assert "tunnel_runtime_key" not in entry.data
+            assert entry.data["remote_mcp_api_key"] == TOKEN
+
             # Blank bearer preserves the existing token during reconfiguration.
             reconfigure = await hass.config_entries.flow.async_init(
                 DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
