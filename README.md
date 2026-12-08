@@ -4,7 +4,7 @@
 
 ## English
 
-Read, search and edit Markdown notes in your Obsidian vault from ChatGPT or another compatible MCP client. The integration runs in Home Assistant Core. The current stable release is **v0.3.1**. This development branch documents the **v0.3.2-beta.2** candidate; its interface is not yet available in the stable release.
+Read, search and edit Markdown notes in your Obsidian vault from ChatGPT or another compatible MCP client. The integration runs in Home Assistant Core. The current stable release is **v0.3.1**. This development branch documents the **v0.3.2-beta.3** candidate; its interface is not yet available in the stable release.
 
 [Release notes for v0.3.1](docs/releases/v0.3.1.md) describe the annotations now available for all nine MCP tools.
 
@@ -24,7 +24,7 @@ A folder on your phone or PC is only usable in local mode if Home Assistant can 
    **Alternative (custom repository):** If the integration does not appear in the catalog yet, open **HACS / Marketplace → Custom repositories**, add [this repository](https://github.com/sergey08/obsidian-mcp-integration) as **Integration**, then search for **Obsidian MCP** and download it.
 2. Open **Settings → Devices & services → Add integration → Obsidian MCP**. Choose a mode from the table and leave the OpenAI tunnel and remote MCP disabled until you have configured them.
 3. For **local** mode, create or mount the folder under `/share` first, make it writable by Home Assistant Core, and enter its path in **Local vault**. For **LiveSync** mode, start with the shared path empty and LiveSync disabled, then follow the setup below.
-4. Open **Reconfigure** to select storage and services, then enter only the relevant paths and access settings. Credential files can be provisioned or explicitly renewed in the second step. Leave credential fields blank to retain existing values. Open **Configure** to run diagnostics.
+4. Open **Reconfigure** to select storage and services, then enter only the relevant paths and access settings. Credential files can be provisioned or explicitly renewed in the second step. Leave credential fields blank to retain existing values. Reconfigure displays whether credentials are stored. Select **Load saved credentials** in the first step to populate the existing tunnel key and Bearer token in masked password fields; use the eye icon and ordinary text selection to view or copy them. Only do this in a trusted, secure administrative session; do not share screenshots or API responses containing secrets. Without that explicit choice, existing secrets are not returned in the form. Open **Configure** to run diagnostics.
 
 ### Set up a synchronized vault
 
@@ -63,7 +63,7 @@ If a note fails to sync, confirm the active vault path and LiveSync status, chec
 
 ## Español
 
-Lee, busca y edita notas Markdown de tu bóveda de Obsidian desde ChatGPT u otro cliente MCP compatible. La integración se ejecuta dentro de Home Assistant Core. La versión estable actual es **v0.3.1**. Esta rama de desarrollo documenta la candidata **v0.3.2-beta.2**; su interfaz aún no está disponible en la versión estable.
+Lee, busca y edita notas Markdown de tu bóveda de Obsidian desde ChatGPT u otro cliente MCP compatible. La integración se ejecuta dentro de Home Assistant Core. La versión estable actual es **v0.3.1**. Esta rama de desarrollo documenta la candidata **v0.3.2-beta.3**; su interfaz aún no está disponible en la versión estable.
 
 Las [notas de v0.3.1](docs/releases/v0.3.1.md) describen las anotaciones disponibles para las nueve herramientas MCP.
 
@@ -83,7 +83,7 @@ Una carpeta del móvil o del PC solo sirve en modo local si Home Assistant puede
    **Alternativa (repositorio personalizado):** Si la integración aún no aparece en el catálogo, abre **HACS / Marketplace → Repositorios personalizados**, añade [este repositorio](https://github.com/sergey08/obsidian-mcp-integration) como **Integración**, busca **Obsidian MCP** y descárgala.
 2. Ve a **Ajustes → Dispositivos y servicios → Añadir integración → Obsidian MCP**. Elige un modo de la tabla y deja el túnel de OpenAI y el acceso MCP remoto desactivados hasta configurarlos.
 3. En modo **local**, crea o monta antes la carpeta en `/share`, da permiso de escritura a Home Assistant Core y pon su ruta en **Bóveda local**. En modo **LiveSync**, empieza con la ruta compartida vacía y LiveSync desactivado. Sigue los pasos del apartado siguiente.
-4. Usa **Reconfigurar** para elegir almacenamiento y servicios y, en el segundo paso, indicar solo las rutas y ajustes correspondientes. Puedes cargar o renovar explícitamente las credenciales en el segundo paso. Deja los campos de credenciales vacíos para conservar las existentes. Usa **Configurar** para ejecutar el diagnóstico.
+4. Usa **Reconfigurar** para elegir almacenamiento y servicios y, en el segundo paso, indicar solo las rutas y ajustes correspondientes. Puedes cargar o renovar explícitamente las credenciales en el segundo paso. Deja los campos de credenciales vacíos para conservar las existentes. Reconfigurar indica si hay credenciales guardadas. Marca **Cargar las credenciales guardadas** en el primer paso para rellenar la clave del túnel y el token Bearer existentes en campos de contraseña enmascarados; usa el ojo y la selección de texto habitual para verlos o copiarlos. Hazlo únicamente desde una sesión administrativa de confianza y mediante una conexión segura; no compartas capturas ni respuestas de API que contengan secretos. Sin esa elección explícita, el formulario no devuelve los secretos existentes. Usa **Configurar** para ejecutar el diagnóstico.
 
 ### Prepara una bóveda sincronizada
 
