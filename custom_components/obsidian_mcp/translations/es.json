@@ -23,15 +23,16 @@
       },
       "details": {
         "title": "Ajustes de almacenamiento y acceso",
-        "description": "Deja el token Bearer vacío para conservarlo mientras el acceso remoto esté habilitado. Los campos de importación aparecen solo si falta su archivo; se guardan por separado y nunca sobrescriben archivos existentes, incluso si debes corregir otros ajustes. En modo LiveSync, deja la ruta compartida vacía para usar la bóveda gestionada; una ruta compartida requiere activar LiveSync. {detail}",
+        "description": "Deja las credenciales vacías para conservar las actuales mientras los servicios estén habilitados. Para sustituir ajustes LiveSync existentes, pega el JSON completo y marca la confirmación; solo se permite cambiar el usuario o contraseña de la misma base de datos. Para cambiar el destino o cifrado, realiza una migración independiente. Una ruta compartida requiere activar LiveSync. {detail}",
         "data": {
           "vault_path": "Bóveda local existente dentro de /share",
           "livesync_shared_vault_path": "Bóveda compartida de LiveSync existente dentro de /share",
           "livesync_interval": "Intervalo de LiveSync (segundos)",
           "tunnel_id": "ID del túnel de OpenAI",
-          "remote_mcp_api_key": "Token Bearer (32 caracteres o más)",
-          "livesync_settings": "Importar ajustes JSON de LiveSync CLI (opcional)",
-          "tunnel_runtime_key": "Guardar clave de ejecución del túnel (opcional)"
+          "remote_mcp_api_key": "Nuevo token Bearer (32 caracteres o más, opcional)",
+          "livesync_settings": "Nuevos ajustes JSON de LiveSync (opcional)",
+          "tunnel_runtime_key": "Nueva clave de ejecución del túnel (opcional)",
+          "replace_livesync_settings": "Confirmar sustitución de los ajustes LiveSync existentes"
         }
       }
     },
@@ -51,7 +52,7 @@
       }
     },
     "abort": {
-      "runtime_status": "Bóveda: {vault}. Servidor MCP: {mcp}. CouchDB: {couchdb}. LiveSync: {livesync}. Túnel de OpenAI: {tunnel}. MCP remoto: {remote}. El estado de los procesos y el acceso a CouchDB no verifican la replicación ni la conexión externa de extremo a extremo."
+      "runtime_status": "**Resultado del diagnóstico**\n\n- **Bóveda:** {vault}\n- **Servidor MCP:** {mcp}\n- **CouchDB:** {couchdb}\n- **LiveSync:** {livesync}\n- **Túnel de OpenAI:** {tunnel}\n- **MCP remoto:** {remote}\n\nEl estado de los procesos y el acceso a CouchDB no verifican la replicación ni la conexión externa de extremo a extremo."
     }
   }
 }
