@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+import stat
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -15,7 +16,7 @@ from .const import DOMAIN
 from .couchdb_check import CouchCheckError, check_couchdb
 from .provisioning import provision_and_check
 from .settings_import import SettingsImportError
-from .tunnel_key import TunnelKeyError
+from .tunnel_key import TunnelKeyError, validate_runtime_key
 
 PASSWORD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 MULTILINE = TextSelector(TextSelectorConfig(multiline=True))
@@ -27,6 +28,23 @@ def _provisioned(base):
     """Check for existing files without reading or exposing their contents."""
     return tuple((base / name).exists() or (base / name).is_symlink()
                  for name in (SETTINGS_FILE, KEY_FILE))
+
+ 
+def _saved_tunnel_key(base):
+    """Read a bounded private key only for an explicitly requested admin form."""
+    target = base / KEY_FILE
+    if base.is_symlink() or target.parent.is_symlink():
+        return ""
+    try:
+        fd = os.open(target, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size > 8192:
+                return ""
+            raw = stream.read(8193)
+        return validate_runtime_key(raw).decode("utf-8")
+    except (OSError, UnicodeError, TunnelKeyError):
+        return ""
 
 
 class ObsidianConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -53,7 +71,9 @@ class ObsidianConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             self._mode_step = step
             self._current = dict(current)
-            self._pending = {**current, **user_input}
+            selected = dict(user_input)
+            self._show_saved = step == "reconfigure" and selected.pop("show_saved_credentials", False)
+            self._pending = {**current, **selected}
             if self._pending["storage_mode"] == "local":
                 self._pending["enable_livesync"] = False
             return await self.async_step_details()
@@ -65,6 +85,8 @@ class ObsidianConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Required("enable_livesync", default=current.get("enable_livesync", False)): bool,
                 vol.Required("enable_tunnel", default=current.get("enable_tunnel", False)): bool,
                 vol.Required("enable_remote_mcp", default=current.get("enable_remote_mcp", False)): bool,
+                **({vol.Optional("show_saved_credentials", default=False): bool}
+                   if step == "reconfigure" else {}),
             }),
         )
 
@@ -106,7 +128,12 @@ class ObsidianConfigFlow(ConfigFlow, domain=DOMAIN):
                     )
                 return self.async_create_entry(title="Obsidian MCP", data=dict(values))
 
-        has_settings, _ = await self.hass.async_add_executor_job(_provisioned, base)
+        has_settings, has_key = await self.hass.async_add_executor_job(_provisioned, base)
+        saved_key = ""
+        saved_token = ""
+        if self._show_saved:
+            saved_key = await self.hass.async_add_executor_job(_saved_tunnel_key, base)
+            saved_token = self._current.get("remote_mcp_api_key", "") if values["enable_remote_mcp"] else ""
         fields = {}
         if values["storage_mode"] == "local":
             fields[vol.Optional("vault_path", description={
@@ -127,14 +154,22 @@ class ObsidianConfigFlow(ConfigFlow, domain=DOMAIN):
             fields[vol.Optional("tunnel_id", description={
                 "suggested_value": values.get("tunnel_id", "")
             })] = str
-        fields[vol.Optional("tunnel_runtime_key")] = PASSWORD
+        fields[vol.Optional("tunnel_runtime_key", description={
+            "suggested_value": saved_key
+        } if saved_key else {})] = PASSWORD
         if values["enable_remote_mcp"]:
-            fields[vol.Optional("remote_mcp_api_key")] = PASSWORD
+            fields[vol.Optional("remote_mcp_api_key", description={
+                "suggested_value": saved_token
+            } if saved_token else {})] = PASSWORD
         return self.async_show_form(
             step_id="details",
             data_schema=vol.Schema(fields),
             errors=errors,
-            description_placeholders={"detail": message},
+            description_placeholders={
+                "detail": message,
+                "tunnel_status": "✓" if has_key else "—",
+                "remote_status": "✓" if self._current.get("remote_mcp_api_key") else "—",
+            },
         )
 
 
