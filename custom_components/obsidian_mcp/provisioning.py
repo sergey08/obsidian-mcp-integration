@@ -59,8 +59,10 @@ def provision_and_check(base, values, settings="", tunnel_key="", replace_settin
         if tunnel_key:
             raw = validate_runtime_key(tunnel_key)
             target = base / KEY_FILE
-            original["key"] = _existing(target)
-            changes["key"] = (target, raw)
+            previous = _existing(target)
+            if raw != previous:
+                changes["key"] = (target, raw)
+                original["key"] = previous
 
         if not changes:
             return Storage.check(base, values)
