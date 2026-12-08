@@ -13,9 +13,9 @@ from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, Tex
 
 from .const import DOMAIN
 from .couchdb_check import CouchCheckError, check_couchdb
-from .runtime import Storage
-from .settings_import import SettingsImportError, import_settings_json
-from .tunnel_key import TunnelKeyError, store_runtime_key
+from .provisioning import provision_and_check
+from .settings_import import SettingsImportError
+from .tunnel_key import TunnelKeyError
 
 PASSWORD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 MULTILINE = TextSelector(TextSelectorConfig(multiline=True))
@@ -76,6 +76,7 @@ class ObsidianConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             submitted = dict(user_input)
             settings = submitted.pop("livesync_settings", "")
+            replace_settings = submitted.pop("replace_livesync_settings", False)
             tunnel_key = submitted.pop("tunnel_runtime_key", "")
             token = submitted.pop("remote_mcp_api_key", "")
             active_path = ("vault_path" if values["storage_mode"] == "local"
@@ -89,18 +90,10 @@ class ObsidianConfigFlow(ConfigFlow, domain=DOMAIN):
                 if values.get("enable_remote_mcp") else ""
             )
             try:
-                # These files are provisioned independently, never overwritten,
-                # and never included in the config entry or suggested values.
-                if settings:
-                    await self.hass.async_add_executor_job(
-                        import_settings_json, settings.encode(), base
-                    )
-                if tunnel_key:
-                    await self.hass.async_add_executor_job(
-                        store_runtime_key, tunnel_key, base
-                    )
-                await self.hass.async_add_executor_job(Storage.check, base, values)
-            except (SettingsImportError, TunnelKeyError, ValueError) as err:
+                await self.hass.async_add_executor_job(
+                    provision_and_check, base, values, settings, tunnel_key, replace_settings
+                )
+            except (SettingsImportError, TunnelKeyError, CouchCheckError, ValueError) as err:
                 errors["base"] = "invalid_configuration"
                 message = str(err)
             except OSError:
@@ -113,7 +106,7 @@ class ObsidianConfigFlow(ConfigFlow, domain=DOMAIN):
                     )
                 return self.async_create_entry(title="Obsidian MCP", data=dict(values))
 
-        has_settings, has_key = await self.hass.async_add_executor_job(_provisioned, base)
+        has_settings, _ = await self.hass.async_add_executor_job(_provisioned, base)
         fields = {}
         if values["storage_mode"] == "local":
             fields[vol.Optional("vault_path", description={
@@ -127,14 +120,14 @@ class ObsidianConfigFlow(ConfigFlow, domain=DOMAIN):
                 fields[vol.Required("livesync_interval", default=values.get("livesync_interval", 60))] = (
                     vol.All(vol.Coerce(int), vol.Range(min=30, max=3600))
                 )
-            if not has_settings:
-                fields[vol.Optional("livesync_settings")] = MULTILINE
+            fields[vol.Optional("livesync_settings")] = MULTILINE
+            if has_settings:
+                fields[vol.Required("replace_livesync_settings", default=False)] = bool
         if values["enable_tunnel"]:
             fields[vol.Optional("tunnel_id", description={
                 "suggested_value": values.get("tunnel_id", "")
             })] = str
-        if not has_key:
-            fields[vol.Optional("tunnel_runtime_key")] = PASSWORD
+        fields[vol.Optional("tunnel_runtime_key")] = PASSWORD
         if values["enable_remote_mcp"]:
             fields[vol.Optional("remote_mcp_api_key")] = PASSWORD
         return self.async_show_form(
