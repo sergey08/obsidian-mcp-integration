@@ -83,6 +83,54 @@ async def smoke(config, port):
         runtime = entry.runtime_data
         assert runtime.url.startswith("http://127.0.0.1:")
 
+        # Exercise rotation on isolated private files, never a real vault or database.
+        from custom_components.obsidian_mcp.provisioning import provision_and_check
+        from custom_components.obsidian_mcp.settings_import import SettingsImportError
+        from custom_components.obsidian_mcp.tunnel_key import TunnelKeyError
+        with TemporaryDirectory(prefix="obsidian-credentials-") as directory:
+            base = Path(directory)
+            original = {"couchDB_URI": "https://example.invalid", "couchDB_DBNAME": "test",
+                        "couchDB_USER": "old", "couchDB_PASSWORD": "fake-old", "encrypt": True}
+            key = "test-runtime-key-old"
+            new_key = "test-runtime-key-new"
+            provision_and_check(base, values, json.dumps(original), key)
+            settings_path = base / "settings/livesync-operativo.json"
+            key_path = base / "tunnel/api-key"
+            assert key_path.read_text() == key
+            assert key_path.stat().st_mode & 0o777 == 0o600
+            candidate = {**original, "couchDB_PASSWORD": "fake-new"}
+            for settings, replacement in ((candidate, False), ({**candidate, "encrypt": False}, True)):
+                try:
+                    provision_and_check(base, values, json.dumps(settings), new_key, replacement)
+                except SettingsImportError:
+                    pass
+                else:
+                    raise AssertionError("Unsafe settings replacement accepted")
+                assert json.loads(settings_path.read_text()) == original
+                assert key_path.read_text() == key
+            try:
+                provision_and_check(base, values, tunnel_key="invalid")
+            except TunnelKeyError:
+                pass
+            else:
+                raise AssertionError("Invalid key accepted")
+            assert key_path.read_text() == key
+            try:
+                provision_and_check(base, {**values, "enable_remote_mcp": True}, tunnel_key=new_key)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Invalid configuration accepted")
+            assert key_path.read_text() == key
+            with patch("custom_components.obsidian_mcp.provisioning.check_couchdb") as check:
+                provision_and_check(base, values, json.dumps(candidate), new_key, True)
+                check.assert_called_once()
+            assert json.loads(settings_path.read_text()) == candidate
+            assert key_path.read_text() == new_key
+            provision_and_check(base, values)
+            assert key_path.read_text() == new_key
+            assert json.loads(settings_path.read_text()) == candidate
+
         async with ClientSession() as client:
             assert (await request(client, endpoint, "initialize", INITIALIZE))[0] == 404
             status, reply = await request(client, runtime.url, "initialize", INITIALIZE)
