@@ -68,17 +68,68 @@ async def smoke(config, port):
         values = {
             "storage_mode": "livesync",
             "enable_livesync": False,
-            "livesync_interval": 60,
             "enable_tunnel": False,
             "enable_remote_mcp": False,
         }
-        created = await hass.config_entries.flow.async_configure(flow["flow_id"], values)
+        details = await hass.config_entries.flow.async_configure(flow["flow_id"], values)
+        assert details["type"] is FlowResultType.FORM and details["step_id"] == "details", details
+        fields = {str(key) for key in details["data_schema"].schema}
+        assert fields == {"livesync_shared_vault_path", "livesync_settings", "tunnel_runtime_key"}, fields
+        created = await hass.config_entries.flow.async_configure(flow["flow_id"], {})
         assert created["type"] is FlowResultType.CREATE_ENTRY, created
         await hass.async_block_till_done()
         entry = created["result"]
         assert entry.state.value == "loaded", entry.state
         runtime = entry.runtime_data
         assert runtime.url.startswith("http://127.0.0.1:")
+
+        # Exercise rotation on isolated private files, never a real vault or database.
+        from custom_components.obsidian_mcp.provisioning import provision_and_check
+        from custom_components.obsidian_mcp.settings_import import SettingsImportError
+        from custom_components.obsidian_mcp.tunnel_key import TunnelKeyError
+        with TemporaryDirectory(prefix="obsidian-credentials-") as directory:
+            base = Path(directory)
+            original = {"couchDB_URI": "https://example.invalid", "couchDB_DBNAME": "test",
+                        "couchDB_USER": "old", "couchDB_PASSWORD": "fake-old", "encrypt": True}
+            key = "test-runtime-key-old"
+            new_key = "test-runtime-key-new"
+            provision_and_check(base, values, json.dumps(original), key)
+            settings_path = base / "settings/livesync-operativo.json"
+            key_path = base / "tunnel/api-key"
+            assert key_path.read_text() == key
+            assert key_path.stat().st_mode & 0o777 == 0o600
+            candidate = {**original, "couchDB_PASSWORD": "fake-new"}
+            for settings, replacement in ((candidate, False), ({**candidate, "encrypt": False}, True)):
+                try:
+                    provision_and_check(base, values, json.dumps(settings), new_key, replacement)
+                except SettingsImportError:
+                    pass
+                else:
+                    raise AssertionError("Unsafe settings replacement accepted")
+                assert json.loads(settings_path.read_text()) == original
+                assert key_path.read_text() == key
+            try:
+                provision_and_check(base, values, tunnel_key="invalid")
+            except TunnelKeyError:
+                pass
+            else:
+                raise AssertionError("Invalid key accepted")
+            assert key_path.read_text() == key
+            try:
+                provision_and_check(base, {**values, "enable_remote_mcp": True}, tunnel_key=new_key)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Invalid configuration accepted")
+            assert key_path.read_text() == key
+            with patch("custom_components.obsidian_mcp.provisioning.check_couchdb") as check:
+                provision_and_check(base, values, json.dumps(candidate), new_key, True)
+                check.assert_called_once()
+            assert json.loads(settings_path.read_text()) == candidate
+            assert key_path.read_text() == new_key
+            provision_and_check(base, values)
+            assert key_path.read_text() == new_key
+            assert json.loads(settings_path.read_text()) == candidate
 
         async with ClientSession() as client:
             assert (await request(client, endpoint, "initialize", INITIALIZE))[0] == 404
@@ -88,12 +139,77 @@ async def smoke(config, port):
             reconfigure = await hass.config_entries.flow.async_init(
                 DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
             )
-            changed = await hass.config_entries.flow.async_configure(reconfigure["flow_id"], {
-                **values, "enable_remote_mcp": True, "remote_mcp_api_key": TOKEN
+            details = await hass.config_entries.flow.async_configure(reconfigure["flow_id"], {
+                **values, "enable_remote_mcp": True
             })
+            assert details["step_id"] == "details", details
+            changed = await hass.config_entries.flow.async_configure(
+                reconfigure["flow_id"], {"remote_mcp_api_key": TOKEN}
+            )
             assert changed["type"] is FlowResultType.ABORT, changed
             await hass.async_block_till_done()
             assert runtime.url is None and entry.runtime_data.url
+
+            # Saved keys are not sent to the browser unless explicitly requested.
+            fake_key = "test-runtime-key-admin-view"
+            base = config / DOMAIN
+            provision_and_check(base, entry.data, tunnel_key=fake_key)
+            key_path = base / "tunnel/api-key"
+            before = key_path.stat().st_ino
+            reconfigure = await hass.config_entries.flow.async_init(
+                DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
+            )
+            details = await hass.config_entries.flow.async_configure(reconfigure["flow_id"], {
+                **values, "enable_remote_mcp": True
+            })
+            fields = {str(k): k.description or {} for k in details["data_schema"].schema}
+            assert not fields["tunnel_runtime_key"].get("suggested_value")
+            assert not fields["remote_mcp_api_key"].get("suggested_value")
+            assert details["description_placeholders"]["tunnel_status"] == "✓"
+            assert details["description_placeholders"]["remote_status"] == "✓"
+            hass.config_entries.flow.async_abort(reconfigure["flow_id"])
+
+            reconfigure = await hass.config_entries.flow.async_init(
+                DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
+            )
+            details = await hass.config_entries.flow.async_configure(reconfigure["flow_id"], {
+                **values, "enable_remote_mcp": True, "show_saved_credentials": True
+            })
+            fields = {str(k): k.description or {} for k in details["data_schema"].schema}
+            assert fields["tunnel_runtime_key"]["suggested_value"] == fake_key
+            assert fields["remote_mcp_api_key"]["suggested_value"] == TOKEN
+            changed = await hass.config_entries.flow.async_configure(reconfigure["flow_id"], {
+                "remote_mcp_api_key": TOKEN, "tunnel_runtime_key": fake_key
+            })
+            assert changed["type"] is FlowResultType.ABORT
+            await hass.async_block_till_done()
+            assert key_path.stat().st_ino == before
+            assert key_path.read_text() == fake_key
+            assert "show_saved_credentials" not in entry.data
+            assert "tunnel_runtime_key" not in entry.data
+            assert entry.data["remote_mcp_api_key"] == TOKEN
+
+            # Blank bearer preserves the existing token during reconfiguration.
+            reconfigure = await hass.config_entries.flow.async_init(
+                DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
+            )
+            await hass.config_entries.flow.async_configure(reconfigure["flow_id"], {
+                **values, "enable_remote_mcp": True
+            })
+            changed = await hass.config_entries.flow.async_configure(reconfigure["flow_id"], {})
+            assert changed["type"] is FlowResultType.ABORT, changed
+            await hass.async_block_till_done()
+            assert entry.data["remote_mcp_api_key"] == TOKEN
+            diagnostic = await hass.config_entries.options.async_init(entry.entry_id)
+            assert diagnostic["type"] is FlowResultType.FORM, diagnostic
+            result = await hass.config_entries.options.async_configure(diagnostic["flow_id"], {})
+            assert result["type"] is FlowResultType.ABORT, result
+            assert result["reason"] == "runtime_status", result
+            statuses = result["description_placeholders"]
+            assert set(statuses) == {"vault", "mcp", "couchdb", "livesync", "tunnel", "remote"}
+            assert statuses["mcp"] == "Listener reachable", statuses
+            assert TOKEN not in str(statuses)
+            assert entry.data["remote_mcp_api_key"] == TOKEN
 
             assert (await request(client, endpoint, "initialize", INITIALIZE))[0] == 401
             assert (await request(client, endpoint, "initialize", INITIALIZE, {

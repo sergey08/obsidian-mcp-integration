@@ -35,8 +35,9 @@ class Storage:
     sync: bool
 
     @classmethod
-    def check(cls, base: Path, options: dict) -> "Storage":
+    def check(cls, base: Path, options: dict, pending_files=None) -> "Storage":
         """Validate configuration without creating files."""
+        pending_files = pending_files or {}
         _, vault, sync = select_storage(options, base / "vault")
         trash = base / "mcp-trash"
         for folder in (base, vault, trash):
@@ -48,12 +49,12 @@ class Storage:
             raise ValueError("Remote MCP requires a key of at least 32 characters")
         if sync:
             require_file(base / "bin/livesync-cli", executable=True)
-            require_file(base / "settings/livesync-operativo.json")
+            require_file(pending_files.get("settings", base / "settings/livesync-operativo.json"))
         if options.get("enable_tunnel"):
             if not options.get("tunnel_id", "").strip().startswith("tunnel_"):
                 raise ValueError("Missing tunnel ID")
             require_file(base / "tunnel/bin/tunnel-client", executable=True)
-            require_file(base / "tunnel/api-key")
+            require_file(pending_files.get("key", base / "tunnel/api-key"))
         return cls(base, vault, trash, sync)
 
     def prepare(self, options: dict) -> None:

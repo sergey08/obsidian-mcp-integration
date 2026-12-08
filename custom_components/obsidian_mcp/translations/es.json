@@ -3,32 +3,37 @@
     "step": {
       "user": {
         "title": "Configuración de Obsidian MCP",
-        "description": "Selecciona la bóveda y los servicios opcionales. Actívalos cuando sus archivos estén preparados. {detail}",
+        "description": "Selecciona el almacenamiento y los servicios. LiveSync solo se ejecuta en modo LiveSync; puedes dejarlo desactivado durante la preparación. El siguiente paso muestra los campos correspondientes.",
         "data": {
           "storage_mode": "Modo de almacenamiento",
-          "vault_path": "Bóveda local existente dentro de /share",
-          "livesync_shared_vault_path": "Bóveda compartida de LiveSync existente dentro de /share",
           "enable_livesync": "Activar LiveSync",
-          "livesync_interval": "Intervalo de LiveSync (segundos)",
           "enable_tunnel": "Activar el túnel privado de OpenAI",
-          "tunnel_id": "ID del túnel de OpenAI",
-          "enable_remote_mcp": "Activar MCP remoto autenticado",
-          "remote_mcp_api_key": "Token Bearer (32 caracteres o más)"
+          "enable_remote_mcp": "Activar MCP remoto autenticado"
         }
       },
       "reconfigure": {
         "title": "Reconfigurar Obsidian MCP",
-        "description": "Deja el token en blanco para conservar el actual mientras el acceso remoto esté habilitado. {detail}",
+        "description": "Selecciona el almacenamiento y los servicios. LiveSync solo se ejecuta en modo LiveSync; puedes dejarlo desactivado durante la preparación. El siguiente paso muestra los campos correspondientes. Marca la última casilla solo si deseas consultar o copiar tus claves. Usa una conexión segura y evita compartir capturas con las claves visibles.",
         "data": {
           "storage_mode": "Modo de almacenamiento",
+          "enable_livesync": "Activar LiveSync",
+          "enable_tunnel": "Activar el túnel privado de OpenAI",
+          "enable_remote_mcp": "Activar MCP remoto autenticado",
+          "show_saved_credentials": "Cargar las credenciales guardadas (ocultas con el ojo)"
+        }
+      },
+      "details": {
+        "title": "Ajustes de almacenamiento y acceso",
+        "description": "Estado de credenciales guardadas (✓ = existe; — = no consta): túnel {tunnel_status}, Bearer {remote_status}. Si solicitaste cargarlas, aparecen enmascaradas; pulsa el ojo para verlas o seleccionarlas y copiarlas. Deja las credenciales vacías para conservar las actuales mientras los servicios estén habilitados. Para sustituir ajustes LiveSync existentes, pega el JSON completo y marca la confirmación; solo se permite cambiar el usuario o contraseña de la misma base de datos. Para cambiar el destino o cifrado, realiza una migración independiente. Una ruta compartida requiere activar LiveSync. {detail}",
+        "data": {
           "vault_path": "Bóveda local existente dentro de /share",
           "livesync_shared_vault_path": "Bóveda compartida de LiveSync existente dentro de /share",
-          "enable_livesync": "Activar LiveSync",
           "livesync_interval": "Intervalo de LiveSync (segundos)",
-          "enable_tunnel": "Activar el túnel privado de OpenAI",
           "tunnel_id": "ID del túnel de OpenAI",
-          "enable_remote_mcp": "Activar MCP remoto autenticado",
-          "remote_mcp_api_key": "Token Bearer (32 caracteres o más)"
+          "remote_mcp_api_key": "Token Bearer (32 caracteres o más, opcional)",
+          "livesync_settings": "Nuevos ajustes JSON de LiveSync (opcional)",
+          "tunnel_runtime_key": "Clave de ejecución del túnel (opcional)",
+          "replace_livesync_settings": "Confirmar sustitución de los ajustes LiveSync existentes"
         }
       }
     },
@@ -43,39 +48,12 @@
   "options": {
     "step": {
       "init": {
-        "title": "Preparación y comprobaciones de Obsidian MCP",
-        "menu_options": {
-          "status": "Ver el estado de la bóveda y los servicios",
-          "import_livesync": "Importar ajustes de LiveSync",
-          "save_tunnel_key": "Guardar la clave del túnel de OpenAI",
-          "check_couchdb": "Comprobar la conexión con CouchDB"
-        }
-      },
-      "import_livesync": {
-        "title": "Importar ajustes de LiveSync",
-        "description": "Pega la exportación JSON de LiveSync CLI. Se conservan los ajustes existentes. {detail}",
-        "data": {
-          "value": "Ajustes JSON de LiveSync CLI"
-        }
-      },
-      "save_tunnel_key": {
-        "title": "Guardar la clave del túnel",
-        "description": "Introduce la clave de ejecución de OpenAI. Se conserva la clave existente. {detail}",
-        "data": {
-          "value": "Clave de ejecución del túnel"
-        }
-      },
-      "check_couchdb": {
-        "title": "Comprobar CouchDB",
-        "description": "Prueba la conexión sin iniciar la sincronización. {detail}"
+        "title": "Diagnóstico de Obsidian MCP",
+        "description": "Pulsa Enviar para comprobar la bóveda, el servidor local, CouchDB y el estado de los servicios. No modifica notas ni inicia la sincronización."
       }
     },
-    "error": {
-      "provisioning_failed": "No se pudo completar la operación."
-    },
     "abort": {
-      "provisioning_done": "{detail}",
-      "runtime_status": "Bóveda: {vault}. LiveSync: {livesync}. Túnel de OpenAI: {tunnel}. El estado del proceso no verifica la conexión remota."
+      "runtime_status": "**Resultado del diagnóstico**\n\n- **Bóveda:** {vault}\n- **Servidor MCP:** {mcp}\n- **CouchDB:** {couchdb}\n- **LiveSync:** {livesync}\n- **Túnel de OpenAI:** {tunnel}\n- **MCP remoto:** {remote}\n\nEl estado de los procesos y el acceso a CouchDB no verifican la replicación ni la conexión externa de extremo a extremo."
     }
   }
 }

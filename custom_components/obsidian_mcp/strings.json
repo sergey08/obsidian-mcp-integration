@@ -3,32 +3,37 @@
     "step": {
       "user": {
         "title": "Obsidian MCP configuration",
-        "description": "Select the vault and optional services. Leave the services disabled until their files are ready. {detail}",
+        "description": "Select storage and services. LiveSync only runs in LiveSync mode; you may leave it disabled during setup. The next step shows the relevant fields.",
         "data": {
           "storage_mode": "Storage mode",
-          "vault_path": "Existing local vault under /share",
-          "livesync_shared_vault_path": "Existing shared LiveSync vault under /share",
           "enable_livesync": "Enable LiveSync",
-          "livesync_interval": "LiveSync interval (seconds)",
           "enable_tunnel": "Enable the private OpenAI tunnel",
-          "tunnel_id": "OpenAI tunnel ID",
-          "enable_remote_mcp": "Enable authenticated remote MCP",
-          "remote_mcp_api_key": "Remote Bearer token (32 characters or more)"
+          "enable_remote_mcp": "Enable authenticated remote MCP"
         }
       },
       "reconfigure": {
         "title": "Reconfigure Obsidian MCP",
-        "description": "Leave the token blank to retain the current token while remote access is enabled. {detail}",
+        "description": "Select storage and services. LiveSync only runs in LiveSync mode; you may leave it disabled during setup. The next step shows the relevant fields. Select the last checkbox only if you want to view or copy your keys. Use a secure connection and do not share screenshots with visible keys.",
         "data": {
           "storage_mode": "Storage mode",
+          "enable_livesync": "Enable LiveSync",
+          "enable_tunnel": "Enable the private OpenAI tunnel",
+          "enable_remote_mcp": "Enable authenticated remote MCP",
+          "show_saved_credentials": "Load saved credentials (masked with an eye icon)"
+        }
+      },
+      "details": {
+        "title": "Storage and access settings",
+        "description": "Saved credential status (✓ = exists; — = not present): tunnel {tunnel_status}, Bearer {remote_status}. If you requested loading them, they appear masked; select the eye to view or select and copy them. Leave credentials blank to retain the current values while services are enabled. To replace existing LiveSync settings, paste the complete JSON and confirm; only the username or password for the same database may change. Changing the target or encryption requires a separate migration. A shared path requires LiveSync to be enabled. {detail}",
+        "data": {
           "vault_path": "Existing local vault under /share",
           "livesync_shared_vault_path": "Existing shared LiveSync vault under /share",
-          "enable_livesync": "Enable LiveSync",
           "livesync_interval": "LiveSync interval (seconds)",
-          "enable_tunnel": "Enable the private OpenAI tunnel",
           "tunnel_id": "OpenAI tunnel ID",
-          "enable_remote_mcp": "Enable authenticated remote MCP",
-          "remote_mcp_api_key": "Remote Bearer token (32 characters or more)"
+          "remote_mcp_api_key": "Bearer token (32 characters or more, optional)",
+          "livesync_settings": "New LiveSync settings JSON (optional)",
+          "tunnel_runtime_key": "Tunnel runtime key (optional)",
+          "replace_livesync_settings": "Confirm replacement of existing LiveSync settings"
         }
       }
     },
@@ -43,39 +48,12 @@
   "options": {
     "step": {
       "init": {
-        "title": "Obsidian MCP setup and checks",
-        "menu_options": {
-          "import_livesync": "Import LiveSync settings",
-          "save_tunnel_key": "Save OpenAI tunnel runtime key",
-          "check_couchdb": "Check the CouchDB connection",
-          "status": "Show vault and service status"
-        }
-      },
-      "import_livesync": {
-        "title": "Import LiveSync settings",
-        "description": "Paste the trusted LiveSync CLI JSON export. Existing settings are preserved. {detail}",
-        "data": {
-          "value": "LiveSync CLI settings JSON"
-        }
-      },
-      "save_tunnel_key": {
-        "title": "Save the OpenAI tunnel runtime key",
-        "description": "Enter the runtime API key for the tunnel. An existing key is preserved. {detail}",
-        "data": {
-          "value": "Runtime API key"
-        }
-      },
-      "check_couchdb": {
-        "title": "Check CouchDB",
-        "description": "Check the configured database without starting synchronization. {detail}"
+        "title": "Obsidian MCP diagnostics",
+        "description": "Select Submit to check the vault, local listener, CouchDB and service status. This does not modify notes or start synchronization."
       }
     },
-    "error": {
-      "provisioning_failed": "The action could not be completed."
-    },
     "abort": {
-      "provisioning_done": "{detail}",
-      "runtime_status": "Vault: {vault}. LiveSync: {livesync}. OpenAI tunnel: {tunnel}. Process status does not verify the remote connection."
+      "runtime_status": "**Diagnostic results**\n\n- **Vault:** {vault}\n- **MCP server:** {mcp}\n- **CouchDB:** {couchdb}\n- **LiveSync:** {livesync}\n- **OpenAI tunnel:** {tunnel}\n- **Remote MCP:** {remote}\n\nProcess status and CouchDB access do not verify replication or end-to-end remote connectivity."
     }
   }
 }
