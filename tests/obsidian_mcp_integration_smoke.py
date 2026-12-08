@@ -68,11 +68,14 @@ async def smoke(config, port):
         values = {
             "storage_mode": "livesync",
             "enable_livesync": False,
-            "livesync_interval": 60,
             "enable_tunnel": False,
             "enable_remote_mcp": False,
         }
-        created = await hass.config_entries.flow.async_configure(flow["flow_id"], values)
+        details = await hass.config_entries.flow.async_configure(flow["flow_id"], values)
+        assert details["type"] is FlowResultType.FORM and details["step_id"] == "details", details
+        fields = {str(key) for key in details["data_schema"].schema}
+        assert fields == {"livesync_shared_vault_path", "livesync_settings", "tunnel_runtime_key"}, fields
+        created = await hass.config_entries.flow.async_configure(flow["flow_id"], {})
         assert created["type"] is FlowResultType.CREATE_ENTRY, created
         await hass.async_block_till_done()
         entry = created["result"]
@@ -88,12 +91,38 @@ async def smoke(config, port):
             reconfigure = await hass.config_entries.flow.async_init(
                 DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
             )
-            changed = await hass.config_entries.flow.async_configure(reconfigure["flow_id"], {
-                **values, "enable_remote_mcp": True, "remote_mcp_api_key": TOKEN
+            details = await hass.config_entries.flow.async_configure(reconfigure["flow_id"], {
+                **values, "enable_remote_mcp": True
             })
+            assert details["step_id"] == "details", details
+            changed = await hass.config_entries.flow.async_configure(
+                reconfigure["flow_id"], {"remote_mcp_api_key": TOKEN}
+            )
             assert changed["type"] is FlowResultType.ABORT, changed
             await hass.async_block_till_done()
             assert runtime.url is None and entry.runtime_data.url
+
+            # Blank bearer preserves the existing token during reconfiguration.
+            reconfigure = await hass.config_entries.flow.async_init(
+                DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
+            )
+            await hass.config_entries.flow.async_configure(reconfigure["flow_id"], {
+                **values, "enable_remote_mcp": True
+            })
+            changed = await hass.config_entries.flow.async_configure(reconfigure["flow_id"], {})
+            assert changed["type"] is FlowResultType.ABORT, changed
+            await hass.async_block_till_done()
+            assert entry.data["remote_mcp_api_key"] == TOKEN
+            diagnostic = await hass.config_entries.options.async_init(entry.entry_id)
+            assert diagnostic["type"] is FlowResultType.FORM, diagnostic
+            result = await hass.config_entries.options.async_configure(diagnostic["flow_id"], {})
+            assert result["type"] is FlowResultType.ABORT, result
+            assert result["reason"] == "runtime_status", result
+            statuses = result["description_placeholders"]
+            assert set(statuses) == {"vault", "mcp", "couchdb", "livesync", "tunnel", "remote"}
+            assert statuses["mcp"] == "Listener reachable", statuses
+            assert TOKEN not in str(statuses)
+            assert entry.data["remote_mcp_api_key"] == TOKEN
 
             assert (await request(client, endpoint, "initialize", INITIALIZE))[0] == 401
             assert (await request(client, endpoint, "initialize", INITIALIZE, {
