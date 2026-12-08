@@ -23,15 +23,16 @@
       },
       "details": {
         "title": "Storage and access settings",
-        "description": "Leave the Bearer token blank to retain it while remote access is enabled. Import fields appear only when their file is missing; files are stored separately and never overwritten, even if other settings need correction. In LiveSync mode, leave the shared path blank to use the managed vault; a shared path requires LiveSync to be enabled. {detail}",
+        "description": "Leave credentials blank to retain the current values while services are enabled. To replace existing LiveSync settings, paste the complete JSON and confirm; only the username or password for the same database may change. Changing the target or encryption requires a separate migration. A shared path requires LiveSync to be enabled. {detail}",
         "data": {
           "vault_path": "Existing local vault under /share",
           "livesync_shared_vault_path": "Existing shared LiveSync vault under /share",
           "livesync_interval": "LiveSync interval (seconds)",
           "tunnel_id": "OpenAI tunnel ID",
-          "remote_mcp_api_key": "Remote Bearer token (32 characters or more)",
-          "livesync_settings": "Import LiveSync CLI settings JSON (optional)",
-          "tunnel_runtime_key": "Save tunnel runtime key (optional)"
+          "remote_mcp_api_key": "New Bearer token (32 characters or more, optional)",
+          "livesync_settings": "New LiveSync settings JSON (optional)",
+          "tunnel_runtime_key": "New tunnel runtime key (optional)",
+          "replace_livesync_settings": "Confirm replacement of existing LiveSync settings"
         }
       }
     },
@@ -51,7 +52,7 @@
       }
     },
     "abort": {
-      "runtime_status": "Vault: {vault}. MCP server: {mcp}. CouchDB: {couchdb}. LiveSync: {livesync}. OpenAI tunnel: {tunnel}. Remote MCP: {remote}. Process status and CouchDB access do not verify replication or end-to-end remote connectivity."
+      "runtime_status": "**Diagnostic results**\n\n- **Vault:** {vault}\n- **MCP server:** {mcp}\n- **CouchDB:** {couchdb}\n- **LiveSync:** {livesync}\n- **OpenAI tunnel:** {tunnel}\n- **Remote MCP:** {remote}\n\nProcess status and CouchDB access do not verify replication or end-to-end remote connectivity."
     }
   }
 }
