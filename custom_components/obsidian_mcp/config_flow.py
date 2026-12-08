@@ -78,9 +78,11 @@ class ObsidianConfigFlow(ConfigFlow, domain=DOMAIN):
             settings = submitted.pop("livesync_settings", "")
             tunnel_key = submitted.pop("tunnel_runtime_key", "")
             token = submitted.pop("remote_mcp_api_key", "")
-            for field in ("vault_path", "livesync_shared_vault_path", "tunnel_id"):
-                if field in submitted:
-                    submitted[field] = submitted[field].strip()
+            active_path = ("vault_path" if values["storage_mode"] == "local"
+                           else "livesync_shared_vault_path")
+            submitted[active_path] = submitted.get(active_path, "").strip()
+            if values["enable_tunnel"]:
+                submitted["tunnel_id"] = submitted.get("tunnel_id", "").strip()
             values.update(submitted)
             values["remote_mcp_api_key"] = (
                 token.strip() or self._current.get("remote_mcp_api_key", "")
@@ -216,7 +218,8 @@ class ObsidianOptionsFlow(OptionsFlow):
             remote = (label("Configured", "Configurado") + "; " + not_checked
                       if runtime and runtime.client and listener else unavailable)
         status = {
-            "vault": label("Accessible", "Accesible") if vault_ok else unavailable,
+            "vault": (str(vault) + " — " + label("Accessible", "Accesible")
+                      if vault_ok else unavailable),
             "mcp": label("Listener reachable", "Servidor accesible") if listener else unavailable,
             "couchdb": couch,
             "livesync": process_status("LiveSync", mode == "livesync" and data.get("enable_livesync")),
