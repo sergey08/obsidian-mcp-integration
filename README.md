@@ -4,7 +4,7 @@
 
 ## English
 
-Read, search and edit Markdown notes in your Obsidian vault from ChatGPT or another compatible MCP client. The integration runs in Home Assistant Core. The current stable release is **v0.3.1**.
+Read, search and edit Markdown notes in your Obsidian vault from ChatGPT or another compatible MCP client. The integration runs in Home Assistant Core. The current stable release is **v0.3.1**. This development branch documents the **v0.3.2-beta.1** candidate; its interface is not yet available in the stable release.
 
 [Release notes for v0.3.1](docs/releases/v0.3.1.md) describe the annotations now available for all nine MCP tools.
 
@@ -63,7 +63,7 @@ If a note fails to sync, confirm the active vault path and LiveSync status, chec
 
 ## Español
 
-Lee, busca y edita notas Markdown de tu bóveda de Obsidian desde ChatGPT u otro cliente MCP compatible. La integración se ejecuta dentro de Home Assistant Core. La versión estable actual es **v0.3.1**.
+Lee, busca y edita notas Markdown de tu bóveda de Obsidian desde ChatGPT u otro cliente MCP compatible. La integración se ejecuta dentro de Home Assistant Core. La versión estable actual es **v0.3.1**. Esta rama de desarrollo documenta la candidata **v0.3.2-beta.1**; su interfaz aún no está disponible en la versión estable.
 
 Las [notas de v0.3.1](docs/releases/v0.3.1.md) describen las anotaciones disponibles para las nueve herramientas MCP.
 
