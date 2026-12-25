@@ -4,27 +4,27 @@
 
 ## English
 
-Read, search and edit Markdown notes in your Obsidian vault from ChatGPT or another compatible MCP client. The integration runs in Home Assistant Core. The current stable release is **v0.3.2**.
+Read, search and edit Markdown notes in your Obsidian vault from ChatGPT or another compatible MCP client. The integration runs in Home Assistant Core. The current stable release is **v0.3.2**; **v0.3.3-beta.1** is a prerelease for testing.
 
-[Release notes for v0.3.2](docs/releases/v0.3.2.md): simplified configuration, unified diagnostics and secure credential renewal and viewing. All nine MCP tools retain their behavior annotations.
+[Release notes for v0.3.3-beta.1](docs/releases/v0.3.3-beta.1.md): a plain-language setup wizard for new installations. [Release notes for v0.3.2](docs/releases/v0.3.2.md): simplified configuration, unified diagnostics and secure credential renewal and viewing. All nine MCP tools retain their behavior annotations.
 
 ### Choose how Home Assistant sees your vault
 
 | Your setup | Storage mode | Where you enter the path | Who synchronizes the files |
 | --- | --- | --- | --- |
-| The Markdown files already exist under Home Assistant's `/share`. You may edit them over a network share, or another process already keeps them synchronized. | `local` | **Local vault**. Example `/share/obsidian-vault`. | Your existing process, if any. LiveSync is disabled automatically in local mode. |
+| You want to start without a sync server, or your Markdown files already exist under Home Assistant's `/share`. | `local` | The setup wizard creates `/share/obsidian-vault` for you; no path is asked. An existing folder can be selected later in **Reconfigure → Local vault**. | Your existing process, if any. LiveSync is disabled automatically in local mode. |
 | Obsidian already uses **Self-hosted LiveSync** and you want Home Assistant to mirror the same CouchDB database. | `livesync` | Leave the shared path blank for the integration-managed vault at `/config/obsidian_mcp/vault`. For an existing shared Markdown vault under `/share`, enter it in **Shared LiveSync vault** and enable LiveSync. | The integration runs LiveSync CLI. CouchDB and the Obsidian plugin run separately. |
 
-A folder on your phone or PC is only usable in local mode if Home Assistant can see the Markdown files under its own `/share`. Install **Self-hosted LiveSync** in the Obsidian clients if you want CouchDB replication. You can add ChatGPT access to either storage mode independently.
+A folder on your phone or PC is only usable in local mode if Home Assistant can see the Markdown files under its own `/share`; the wizard's folder lives there, so you can reach it over a network share or a file editor. Install **Self-hosted LiveSync** in the Obsidian clients if you want CouchDB replication. You can add ChatGPT access to either storage mode independently.
 
 ### Install and set up
 
-1. Open **HACS / Marketplace**, search for **Obsidian MCP**, and download the integration from the catalog. Restart Home Assistant if prompted. Requires Home Assistant **2026.9.0 or later**.
+1. Open **Marketplace**, search for **Obsidian MCP**, and download the integration from the catalog. Restart Home Assistant if prompted. Requires Home Assistant **2026.9.0 or later**.
 
-   **Alternative (custom repository):** If the integration does not appear in the catalog yet, open **HACS / Marketplace → Custom repositories**, add [this repository](https://github.com/sergey08/obsidian-mcp-integration) as **Integration**, then search for **Obsidian MCP** and download it.
-2. Open **Settings → Devices & services → Add integration → Obsidian MCP**. Choose a mode from the table and leave the OpenAI tunnel and remote MCP disabled until you have configured them.
-3. For **local** mode, create or mount the folder under `/share` first, make it writable by Home Assistant Core, and enter its path in **Local vault**. For **LiveSync** mode, start with the shared path empty and LiveSync disabled, then follow the setup below.
-4. Open **Reconfigure** to select storage and services, then enter only the relevant paths and access settings. Credential files can be provisioned or explicitly renewed in the second step. Leave credential fields blank to retain existing values. Reconfigure displays whether credentials are stored. Select **Load saved credentials** in the first step to populate the existing tunnel key and Bearer token in masked password fields; use the eye icon and ordinary text selection to view or copy them. Only do this in a trusted, secure administrative session; do not share screenshots or API responses containing secrets. Without that explicit choice, existing secrets are not returned in the form. Open **Configure** to run diagnostics.
+   **Alternative (custom repository):** If the integration does not appear in the catalog yet, open **Marketplace → Custom repositories**, add [this repository](https://github.com/sergey08/obsidian-mcp-integration) as **Integration**, then search for **Obsidian MCP** and download it.
+2. Open **Settings → Devices & services → Add integration → Obsidian MCP**. The wizard asks two plain questions: where your notes live, and who will connect to them.
+3. **Keep the notes in this Home Assistant** needs nothing else: the notes folder is created automatically and no path is asked. **Sync with Obsidian using LiveSync** asks for the LiveSync settings JSON; leave it blank to finish installing and add it later, with synchronization off until then. Then choose **ChatGPT**, **Another MCP client** or **Nobody for now**; only the fields for that choice appear.
+4. **Reconfigure** is the advanced mode: select storage and services, then enter only the relevant paths and access settings. Credential files can be provisioned or explicitly renewed in the second step. Leave credential fields blank to retain existing values. Reconfigure displays whether credentials are stored. Select **Load saved credentials** in the first step to populate the existing tunnel key and Bearer token in masked password fields; use the eye icon and ordinary text selection to view or copy them. Only do this in a trusted, secure administrative session; do not share screenshots or API responses containing secrets. Without that explicit choice, existing secrets are not returned in the form. Open **Configure** to run diagnostics.
 
 ### Set up a synchronized vault
 
@@ -64,27 +64,27 @@ If a note fails to sync, confirm the active vault path and LiveSync status, chec
 
 ## Español
 
-Lee, busca y edita notas Markdown de tu bóveda de Obsidian desde ChatGPT u otro cliente MCP compatible. La integración se ejecuta dentro de Home Assistant Core. La versión estable actual es **v0.3.2**.
+Lee, busca y edita notas Markdown de tu bóveda de Obsidian desde ChatGPT u otro cliente MCP compatible. La integración se ejecuta dentro de Home Assistant Core. La versión estable actual es **v0.3.2**; **v0.3.3-beta.1** es una versión preliminar para pruebas.
 
-[Notas de v0.3.2](docs/releases/v0.3.2.md): configuración simplificada, diagnóstico unificado y renovación y consulta segura de credenciales. Las nueve herramientas MCP conservan sus anotaciones de comportamiento.
+[Notas de v0.3.3-beta.1](docs/releases/v0.3.3-beta.1.md): un asistente de configuración en lenguaje sencillo para instalaciones nuevas. [Notas de v0.3.2](docs/releases/v0.3.2.md): configuración simplificada, diagnóstico unificado y renovación y consulta segura de credenciales. Las nueve herramientas MCP conservan sus anotaciones de comportamiento.
 
 ### Elige cómo accede Home Assistant a tu bóveda
 
 | Tu situación | Modo de almacenamiento | Dónde se indica la ruta | Quién sincroniza los archivos |
 | --- | --- | --- | --- |
-| Los archivos Markdown ya están en `/share` de Home Assistant. Puedes editarlos mediante una carpeta de red o quizá otro proceso ya los sincroniza. | `local` | **Bóveda local**. Por ejemplo, `/share/obsidian-vault`. | El proceso que ya uses, si lo hay. LiveSync se desactiva automáticamente en modo local. |
+| Quieres empezar sin servidor de sincronización, o tus archivos Markdown ya están en `/share` de Home Assistant. | `local` | El asistente crea `/share/obsidian-vault` por ti; no se pregunta ninguna ruta. Una carpeta existente se puede elegir después en **Reconfigurar → Bóveda local**. | El proceso que ya uses, si lo hay. LiveSync se desactiva automáticamente en modo local. |
 | Obsidian ya usa **Self-hosted LiveSync** y quieres que Home Assistant mantenga una copia sincronizada con el mismo CouchDB. | `livesync` | Deja la ruta compartida vacía para usar `/config/obsidian_mcp/vault`. Si ya tienes una bóveda Markdown compartida en `/share`, escríbela en **Bóveda compartida de LiveSync** y activa LiveSync. | La integración ejecuta LiveSync CLI. CouchDB y el complemento de Obsidian funcionan por separado. |
 
-Una carpeta del móvil o del PC solo sirve en modo local si Home Assistant puede acceder a sus archivos Markdown dentro de su propio `/share`. Si quieres replicar por CouchDB, instala **Self-hosted LiveSync** en tus clientes de Obsidian. Puedes conectar ChatGPT con cualquiera de los dos modos.
+Una carpeta del móvil o del PC solo sirve en modo local si Home Assistant puede acceder a sus archivos Markdown dentro de su propio `/share`; la carpeta del asistente vive ahí, así que puedes llegar a ella por una carpeta de red o un editor de archivos. Si quieres replicar por CouchDB, instala **Self-hosted LiveSync** en tus clientes de Obsidian. Puedes conectar ChatGPT con cualquiera de los dos modos.
 
 ### Instala y configura la integración
 
-1. Abre **HACS / Marketplace**, busca **Obsidian MCP** y descarga la integración desde el catálogo. Reinicia Home Assistant si te lo pide. Requiere Home Assistant **2026.9.0 o posterior**.
+1. Abre **Marketplace**, busca **Obsidian MCP** y descarga la integración desde el catálogo. Reinicia Home Assistant si te lo pide. Requiere Home Assistant **2026.9.0 o posterior**.
 
-   **Alternativa (repositorio personalizado):** Si la integración aún no aparece en el catálogo, abre **HACS / Marketplace → Repositorios personalizados**, añade [este repositorio](https://github.com/sergey08/obsidian-mcp-integration) como **Integración**, busca **Obsidian MCP** y descárgala.
-2. Ve a **Ajustes → Dispositivos y servicios → Añadir integración → Obsidian MCP**. Elige un modo de la tabla y deja el túnel de OpenAI y el acceso MCP remoto desactivados hasta configurarlos.
-3. En modo **local**, crea o monta antes la carpeta en `/share`, da permiso de escritura a Home Assistant Core y pon su ruta en **Bóveda local**. En modo **LiveSync**, empieza con la ruta compartida vacía y LiveSync desactivado. Sigue los pasos del apartado siguiente.
-4. Usa **Reconfigurar** para elegir almacenamiento y servicios y, en el segundo paso, indicar solo las rutas y ajustes correspondientes. Puedes cargar o renovar explícitamente las credenciales en el segundo paso. Deja los campos de credenciales vacíos para conservar las existentes. Reconfigurar indica si hay credenciales guardadas. Marca **Cargar las credenciales guardadas** en el primer paso para rellenar la clave del túnel y el token Bearer existentes en campos de contraseña enmascarados; usa el ojo y la selección de texto habitual para verlos o copiarlos. Hazlo únicamente desde una sesión administrativa de confianza y mediante una conexión segura; no compartas capturas ni respuestas de API que contengan secretos. Sin esa elección explícita, el formulario no devuelve los secretos existentes. Usa **Configurar** para ejecutar el diagnóstico.
+   **Alternativa (repositorio personalizado):** Si la integración aún no aparece en el catálogo, abre **Marketplace → Repositorios personalizados**, añade [este repositorio](https://github.com/sergey08/obsidian-mcp-integration) como **Integración**, busca **Obsidian MCP** y descárgala.
+2. Ve a **Ajustes → Dispositivos y servicios → Añadir integración → Obsidian MCP**. El asistente hace dos preguntas sencillas: dónde viven tus notas y quién se va a conectar a ellas.
+3. **Guardar las notas en este Home Assistant** no necesita nada más: la carpeta de notas se crea sola y no se pregunta ninguna ruta. **Sincronizar con Obsidian mediante LiveSync** pide el JSON de ajustes de LiveSync; déjalo vacío para terminar la instalación y añadirlo después, con la sincronización desactivada hasta entonces. Después elige **ChatGPT**, **Otro cliente MCP** o **De momento nadie**; solo aparecen los campos de esa elección.
+4. **Reconfigurar** es el modo avanzado: elige almacenamiento y servicios y, en el segundo paso, indica solo las rutas y ajustes correspondientes. Puedes cargar o renovar explícitamente las credenciales en el segundo paso. Deja los campos de credenciales vacíos para conservar las existentes. Reconfigurar indica si hay credenciales guardadas. Marca **Cargar las credenciales guardadas** en el primer paso para rellenar la clave del túnel y el token Bearer existentes en campos de contraseña enmascarados; usa el ojo y la selección de texto habitual para verlos o copiarlos. Hazlo únicamente desde una sesión administrativa de confianza y mediante una conexión segura; no compartas capturas ni respuestas de API que contengan secretos. Sin esa elección explícita, el formulario no devuelve los secretos existentes. Usa **Configurar** para ejecutar el diagnóstico.
 
 ### Prepara una bóveda sincronizada
 

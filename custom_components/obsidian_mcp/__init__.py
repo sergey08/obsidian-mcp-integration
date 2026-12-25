@@ -7,9 +7,10 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 
-from .const import DOMAIN
+from .const import DEFAULT_LOCAL_VAULT, DOMAIN
 from .http import MCPView
 from .runtime import Runtime, Storage
+from .vault_selection import ensure_local_vault
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -20,15 +21,25 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry[Runtime]) -> bool:
     """Start the entry with its configured vault."""
+    data = dict(entry.data)
     try:
+        if data.get("storage_mode") == "local" and not str(
+            data.get("vault_path") or ""
+        ).strip():
+            data["vault_path"] = DEFAULT_LOCAL_VAULT
+        if data.get("vault_path") == DEFAULT_LOCAL_VAULT:
+            # The wizard's own folder is recreated if it was removed.
+            await hass.async_add_executor_job(
+                ensure_local_vault, DEFAULT_LOCAL_VAULT
+            )
         storage = await hass.async_add_executor_job(
-            Storage.check, Path(hass.config.path(DOMAIN)), entry.data
+            Storage.check, Path(hass.config.path(DOMAIN)), data
         )
-        await hass.async_add_executor_job(storage.prepare, entry.data)
+        await hass.async_add_executor_job(storage.prepare, data)
     except (OSError, ValueError) as err:
         raise ConfigEntryError(str(err)) from err
 
-    runtime = Runtime(storage, entry.data)
+    runtime = Runtime(storage, data)
     try:
         await runtime.start()
     except (OSError, RuntimeError, TimeoutError) as err:
