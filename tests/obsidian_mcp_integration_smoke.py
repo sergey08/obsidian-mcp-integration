@@ -182,7 +182,6 @@ async def smoke(config, port):
             str(local_vault),
         ), patch(
             "custom_components.obsidian_mcp.config_flow.SHARED_ROOT", share
-
         ):
             flow = await hass.config_entries.flow.async_init(
                 DOMAIN, context={"source": "user"}
