@@ -1,0 +1,101 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Wo sollen deine Notizen liegen?",
+        "description": "Wähle, wie Home Assistant deine Notizen aufbewahrt. Du kannst das später unter Neu konfigurieren ändern.",
+        "data": {
+          "storage_mode": "Notizen"
+        }
+      },
+      "reconfigure": {
+        "title": "Obsidian MCP neu konfigurieren",
+        "description": "Wähle Speicher und Dienste. LiveSync läuft nur im LiveSync-Modus; du kannst es während der Einrichtung deaktiviert lassen. Der nächste Schritt zeigt die passenden Felder. Wähle das letzte Kontrollkästchen nur, wenn du deine Schlüssel ansehen oder kopieren möchtest. Nutze eine sichere Verbindung und teile keine Screenshots mit sichtbaren Schlüsseln.",
+        "data": {
+          "storage_mode": "Speichermodus",
+          "enable_livesync": "LiveSync aktivieren",
+          "enable_tunnel": "Privaten OpenAI-Tunnel aktivieren",
+          "enable_remote_mcp": "Authentifiziertes Remote-MCP aktivieren",
+          "show_saved_credentials": "Gespeicherte Zugangsdaten laden (mit Augensymbol maskiert)"
+        }
+      },
+      "details": {
+        "title": "Speicher- und Zugriffseinstellungen",
+        "description": "Status der gespeicherten Zugangsdaten (✓ = vorhanden; — = nicht vorhanden): Tunnel {tunnel_status}, Bearer {remote_status}. Wenn du das Laden angefordert hast, erscheinen sie maskiert; wähle das Auge, um sie anzusehen oder zu kopieren. Lass die Zugangsdaten leer, um die aktuellen Werte zu behalten, solange die Dienste aktiviert sind. Um vorhandene LiveSync-Einstellungen zu ersetzen, füge das vollständige JSON ein und bestätige; nur Benutzername oder Passwort derselben Datenbank dürfen sich ändern. Ziel oder Verschlüsselung zu ändern erfordert eine separate Migration. Ein gemeinsamer Pfad erfordert aktiviertes LiveSync. {detail}",
+        "data": {
+          "vault_path": "Vorhandener lokaler Tresor unter /share",
+          "livesync_shared_vault_path": "Vorhandener gemeinsamer LiveSync-Tresor unter /share",
+          "livesync_interval": "LiveSync-Intervall (Sekunden)",
+          "tunnel_id": "OpenAI-Tunnel-ID",
+          "remote_mcp_api_key": "Bearer-Token (mindestens 32 Zeichen, optional)",
+          "livesync_settings": "Neues LiveSync-Einstellungs-JSON (optional)",
+          "tunnel_runtime_key": "Tunnel-Laufzeitschlüssel (optional)",
+          "replace_livesync_settings": "Ersetzen der vorhandenen LiveSync-Einstellungen bestätigen"
+        }
+      },
+      "livesync": {
+        "title": "Mit Obsidian synchronisieren",
+        "description": "Füge das LiveSync-Einstellungs-JSON aus deiner Obsidian-Einrichtung ein. Lass es leer, um die Installation jetzt abzuschließen und es später unter Neu konfigurieren hinzuzufügen; die Synchronisierung bleibt bis dahin aus. {detail}",
+        "data": {
+          "livesync_settings": "LiveSync-Einstellungs-JSON (optional)",
+          "livesync_interval": "Alle … Sekunden auf Änderungen prüfen"
+        }
+      },
+      "connect": {
+        "title": "Wer verbindet sich mit deinen Notizen?",
+        "description": "Wähle den Assistenten, der deine Notizen lesen und bearbeiten wird. Du kannst das später unter Neu konfigurieren ändern. {detail}",
+        "data": {
+          "connection": "Verbinden mit"
+        }
+      },
+      "chatgpt": {
+        "title": "ChatGPT verbinden",
+        "description": "Gib die ID und den Laufzeitschlüssel deines privaten OpenAI-Tunnels ein. Das Tunnel-Client-Programm muss bereits wie in der Dokumentation beschrieben installiert sein; falls es fehlt, gehe zurück und wähle Vorerst niemand. {detail}",
+        "data": {
+          "tunnel_id": "Tunnel-ID",
+          "tunnel_runtime_key": "Tunnel-Laufzeitschlüssel"
+        }
+      },
+      "remote": {
+        "title": "Anderen MCP-Client verbinden",
+        "description": "Denke dir ein langes zufälliges Passwort mit mindestens 32 Zeichen aus und halte es geheim. Dein Client verwendet es als Bearer-Token, um Home Assistant über eine vertrauenswürdige private Verbindung zu erreichen. {detail}",
+        "data": {
+          "remote_mcp_api_key": "Bearer-Token (mindestens 32 Zeichen)"
+        }
+      }
+    },
+    "error": {
+      "invalid_configuration": "Prüfe die Werte und die Verfügbarkeit des Tresors und der erforderlichen Dateien."
+    },
+    "abort": {
+      "single_instance_allowed": "Obsidian MCP ist bereits konfiguriert.",
+      "reconfigure_successful": "Obsidian MCP wurde neu konfiguriert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Obsidian-MCP-Diagnose",
+        "description": "Wähle Senden, um Tresor, lokalen Listener, CouchDB und Dienststatus zu prüfen. Dies ändert keine Notizen und startet keine Synchronisierung."
+      }
+    },
+    "abort": {
+      "runtime_status": "**Diagnoseergebnisse**\n\n- **Tresor:** {vault}\n- **MCP-Server:** {mcp}\n- **CouchDB:** {couchdb}\n- **LiveSync:** {livesync}\n- **OpenAI-Tunnel:** {tunnel}\n- **Remote-MCP:** {remote}\n\nProzessstatus und CouchDB-Zugriff belegen weder Replikation noch externe Verbindung von Ende zu Ende."
+    }
+  },
+  "selector": {
+    "storage_mode": {
+      "options": {
+        "local": "Die Notizen in diesem Home Assistant aufbewahren",
+        "livesync": "Mit Obsidian über LiveSync synchronisieren"
+      }
+    },
+    "connection": {
+      "options": {
+        "chatgpt": "ChatGPT",
+        "other": "Anderer MCP-Client",
+        "none": "Vorerst niemand"
+      }
+    }
+  }
+}

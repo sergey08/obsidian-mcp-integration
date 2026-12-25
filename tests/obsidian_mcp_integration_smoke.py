@@ -65,13 +65,15 @@ async def smoke(config, port):
         await hass.async_start()
         # Translation catalogues stay complete and free of literal URLs.
         component = config / "custom_components" / DOMAIN
+        languages = ["en", "es", "de", "fr", "it", "nl", "pt"]
         catalogues = {
-            name: json.loads((component / path).read_text())
-            for name, path in {
-                "strings": "strings.json",
-                "en": "translations/en.json",
-                "es": "translations/es.json",
-            }.items()
+            "strings": json.loads((component / "strings.json").read_text()),
+            **{
+                language: json.loads(
+                    (component / "translations" / f"{language}.json").read_text()
+                )
+                for language in languages
+            },
         }
         assert catalogues["strings"] == catalogues["en"]
 
@@ -84,7 +86,10 @@ async def smoke(config, port):
                     keys |= catalogue_keys(item, path)
             return keys
 
-        assert catalogue_keys(catalogues["en"]) == catalogue_keys(catalogues["es"])
+        for language in languages:
+            assert catalogue_keys(catalogues[language]) == catalogue_keys(
+                catalogues["en"]
+            ), language
         for catalogue in catalogues.values():
             assert "http" not in json.dumps(catalogue)
             wizard = json.dumps(catalogue["config"]["step"]["user"])

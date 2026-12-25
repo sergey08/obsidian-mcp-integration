@@ -1,0 +1,101 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Waar moeten je notities staan?",
+        "description": "Kies hoe Home Assistant je notities bewaart. Je kunt dit later wijzigen bij Opnieuw configureren.",
+        "data": {
+          "storage_mode": "Notities"
+        }
+      },
+      "reconfigure": {
+        "title": "Obsidian MCP opnieuw configureren",
+        "description": "Selecteer opslag en services. LiveSync draait alleen in LiveSync-modus; je kunt het tijdens de installatie uitgeschakeld laten. De volgende stap toont de relevante velden. Vink het laatste vakje alleen aan als je je sleutels wilt bekijken of kopiëren. Gebruik een beveiligde verbinding en deel geen schermafbeeldingen met zichtbare sleutels.",
+        "data": {
+          "storage_mode": "Opslagmodus",
+          "enable_livesync": "LiveSync inschakelen",
+          "enable_tunnel": "Privé OpenAI-tunnel inschakelen",
+          "enable_remote_mcp": "Geauthenticeerde externe MCP inschakelen",
+          "show_saved_credentials": "Opgeslagen inloggegevens laden (gemaskeerd met een oog)"
+        }
+      },
+      "details": {
+        "title": "Opslag- en toegangsinstellingen",
+        "description": "Status van opgeslagen inloggegevens (✓ = bestaat; — = niet aanwezig): tunnel {tunnel_status}, Bearer {remote_status}. Als je het laden hebt aangevraagd, verschijnen ze gemaskeerd; selecteer het oog om ze te bekijken of te kopiëren. Laat inloggegevens leeg om de huidige waarden te behouden zolang de services zijn ingeschakeld. Plak de volledige JSON en bevestig om bestaande LiveSync-instellingen te vervangen; alleen gebruikersnaam of wachtwoord van dezelfde database mogen wijzigen. Doel of versleuteling wijzigen vereist een aparte migratie. Een gedeeld pad vereist ingeschakelde LiveSync. {detail}",
+        "data": {
+          "vault_path": "Bestaande lokale kluis onder /share",
+          "livesync_shared_vault_path": "Bestaande gedeelde LiveSync-kluis onder /share",
+          "livesync_interval": "LiveSync-interval (seconden)",
+          "tunnel_id": "OpenAI-tunnel-ID",
+          "remote_mcp_api_key": "Bearer-token (32 tekens of meer, optioneel)",
+          "livesync_settings": "Nieuwe LiveSync-instellingen-JSON (optioneel)",
+          "tunnel_runtime_key": "Tunnel-runtime-sleutel (optioneel)",
+          "replace_livesync_settings": "Vervanging van bestaande LiveSync-instellingen bevestigen"
+        }
+      },
+      "livesync": {
+        "title": "Synchroniseren met Obsidian",
+        "description": "Plak de LiveSync-instellingen-JSON uit je Obsidian-configuratie. Laat het leeg om de installatie nu af te ronden en het later toe te voegen bij Opnieuw configureren; synchronisatie blijft tot dan uit. {detail}",
+        "data": {
+          "livesync_settings": "LiveSync-instellingen-JSON (optioneel)",
+          "livesync_interval": "Elke … seconden op wijzigingen controleren"
+        }
+      },
+      "connect": {
+        "title": "Wie verbindt er met je notities?",
+        "description": "Kies de assistent die je notities zal lezen en bewerken. Je kunt dit later wijzigen bij Opnieuw configureren. {detail}",
+        "data": {
+          "connection": "Verbinden met"
+        }
+      },
+      "chatgpt": {
+        "title": "ChatGPT verbinden",
+        "description": "Voer de ID en runtime-sleutel van je privé OpenAI-tunnel in. Het tunnelclientprogramma moet al geïnstalleerd zijn zoals beschreven in de documentatie; als het ontbreekt, ga terug en kies Voorlopig niemand. {detail}",
+        "data": {
+          "tunnel_id": "Tunnel-ID",
+          "tunnel_runtime_key": "Tunnel-runtime-sleutel"
+        }
+      },
+      "remote": {
+        "title": "Een andere MCP-client verbinden",
+        "description": "Bedenk een lang willekeurig wachtwoord van minstens 32 tekens en houd het privé. Je client gebruikt het als Bearer-token om Home Assistant via een vertrouwde privéverbinding te bereiken. {detail}",
+        "data": {
+          "remote_mcp_api_key": "Bearer-token (32 tekens of meer)"
+        }
+      }
+    },
+    "error": {
+      "invalid_configuration": "Controleer de waarden en de beschikbaarheid van de kluis en vereiste bestanden."
+    },
+    "abort": {
+      "single_instance_allowed": "Obsidian MCP is al geconfigureerd.",
+      "reconfigure_successful": "Obsidian MCP is opnieuw geconfigureerd."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Obsidian MCP-diagnose",
+        "description": "Selecteer Verzenden om de kluis, lokale listener, CouchDB en servicestatus te controleren. Dit wijzigt geen notities en start geen synchronisatie."
+      }
+    },
+    "abort": {
+      "runtime_status": "**Diagnoseresultaten**\n\n- **Kluis:** {vault}\n- **MCP-server:** {mcp}\n- **CouchDB:** {couchdb}\n- **LiveSync:** {livesync}\n- **OpenAI-tunnel:** {tunnel}\n- **Externe MCP:** {remote}\n\nProcesstatus en CouchDB-toegang bewijzen geen replicatie of externe end-to-end-connectiviteit."
+    }
+  },
+  "selector": {
+    "storage_mode": {
+      "options": {
+        "local": "De notities in deze Home Assistant bewaren",
+        "livesync": "Synchroniseren met Obsidian via LiveSync"
+      }
+    },
+    "connection": {
+      "options": {
+        "chatgpt": "ChatGPT",
+        "other": "Andere MCP-client",
+        "none": "Voorlopig niemand"
+      }
+    }
+  }
+}
