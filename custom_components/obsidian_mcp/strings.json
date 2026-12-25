@@ -2,13 +2,10 @@
   "config": {
     "step": {
       "user": {
-        "title": "Obsidian MCP configuration",
-        "description": "Select storage and services. LiveSync only runs in LiveSync mode; you may leave it disabled during setup. The next step shows the relevant fields.",
+        "title": "Where should your notes live?",
+        "description": "Choose how Home Assistant keeps your notes. You can change this later in Reconfigure.",
         "data": {
-          "storage_mode": "Storage mode",
-          "enable_livesync": "Enable LiveSync",
-          "enable_tunnel": "Enable the private OpenAI tunnel",
-          "enable_remote_mcp": "Enable authenticated remote MCP"
+          "storage_mode": "Notes"
         }
       },
       "reconfigure": {
@@ -35,6 +32,36 @@
           "tunnel_runtime_key": "Tunnel runtime key (optional)",
           "replace_livesync_settings": "Confirm replacement of existing LiveSync settings"
         }
+      },
+      "livesync": {
+        "title": "Sync with Obsidian",
+        "description": "Paste the LiveSync settings JSON from your Obsidian setup. Leave it blank to finish installing now and add it later in Reconfigure; synchronization stays off until then. {detail}",
+        "data": {
+          "livesync_settings": "LiveSync settings JSON (optional)",
+          "livesync_interval": "Check for changes every (seconds)"
+        }
+      },
+      "connect": {
+        "title": "Who will connect to your notes?",
+        "description": "Pick the assistant that will read and edit your notes. You can change this later in Reconfigure. {detail}",
+        "data": {
+          "connection": "Connect with"
+        }
+      },
+      "chatgpt": {
+        "title": "Connect ChatGPT",
+        "description": "Enter the ID and runtime key of your private OpenAI tunnel. The tunnel client program must already be installed as described in the documentation; if it is missing, go back and choose Nobody for now. {detail}",
+        "data": {
+          "tunnel_id": "Tunnel ID",
+          "tunnel_runtime_key": "Tunnel runtime key"
+        }
+      },
+      "remote": {
+        "title": "Connect another MCP client",
+        "description": "Invent a long random password of at least 32 characters and keep it private. Your client will use it as its Bearer token to reach Home Assistant over a trusted private connection. {detail}",
+        "data": {
+          "remote_mcp_api_key": "Bearer token (32 characters or more)"
+        }
       }
     },
     "error": {
@@ -54,6 +81,21 @@
     },
     "abort": {
       "runtime_status": "**Diagnostic results**\n\n- **Vault:** {vault}\n- **MCP server:** {mcp}\n- **CouchDB:** {couchdb}\n- **LiveSync:** {livesync}\n- **OpenAI tunnel:** {tunnel}\n- **Remote MCP:** {remote}\n\nProcess status and CouchDB access do not verify replication or end-to-end remote connectivity."
+    }
+  },
+  "selector": {
+    "storage_mode": {
+      "options": {
+        "local": "Keep the notes in this Home Assistant",
+        "livesync": "Sync with Obsidian using LiveSync"
+      }
+    },
+    "connection": {
+      "options": {
+        "chatgpt": "ChatGPT",
+        "other": "Another MCP client",
+        "none": "Nobody for now"
+      }
     }
   }
 }
