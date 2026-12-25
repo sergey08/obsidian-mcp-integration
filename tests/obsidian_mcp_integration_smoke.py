@@ -172,11 +172,17 @@ async def smoke(config, port):
         share = config / "share"
         share.mkdir()
         local_vault = share / "obsidian-vault"
+        # The disposable vault lives under a temporary shared root; keep the
+        # patch for entry setup and reloads during the rest of the smoke.
+        patch(
+            "custom_components.obsidian_mcp.vault_selection.SHARED_ROOT", share
+        ).start()
         with patch(
             "custom_components.obsidian_mcp.config_flow.DEFAULT_LOCAL_VAULT",
             str(local_vault),
         ), patch(
             "custom_components.obsidian_mcp.config_flow.SHARED_ROOT", share
+
         ):
             flow = await hass.config_entries.flow.async_init(
                 DOMAIN, context={"source": "user"}

@@ -1,8 +1,11 @@
 """Select only a preexisting Markdown vault in the mounted /share tree."""
 from pathlib import Path
 
+SHARED_ROOT = Path("/share")
 
-def select_vault(configured_vault: str, default_vault: Path, shared_root: Path = Path("/share")) -> Path:
+
+def select_vault(configured_vault: str, default_vault: Path, shared_root: Path | None = None) -> Path:
+    shared_root = SHARED_ROOT if shared_root is None else shared_root
     if not configured_vault or not configured_vault.strip():
         return default_vault
     root = shared_root.resolve(strict=True)
@@ -22,7 +25,8 @@ def select_vault(configured_vault: str, default_vault: Path, shared_root: Path =
     return resolved
 
 
-def select_storage(options: dict, default_vault: Path, shared_root: Path = Path("/share")) -> tuple[str, Path, bool]:
+def select_storage(options: dict, default_vault: Path, shared_root: Path | None = None) -> tuple[str, Path, bool]:
+    shared_root = SHARED_ROOT if shared_root is None else shared_root
     """Resolve mode and folder; never start LiveSync while in local mode.
 
     Missing mode preserves 0.2.2 behavior. The original enable_livesync
@@ -47,7 +51,8 @@ def select_storage(options: dict, default_vault: Path, shared_root: Path = Path(
     return mode, default_vault, bool(options.get("enable_livesync", False))
 
 
-def ensure_local_vault(configured_vault: str, shared_root: Path = Path("/share")) -> Path:
+def ensure_local_vault(configured_vault: str, shared_root: Path | None = None) -> Path:
+    shared_root = SHARED_ROOT if shared_root is None else shared_root
     """Create the wizard's local vault folder if needed, then validate it.
 
     Only missing folders below the shared root are created, one component at
